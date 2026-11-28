@@ -1,0 +1,15 @@
+services:
+  db-tickets:
+    image: postgres:16
+    container_name: ms-tickets-db
+    environment:
+      POSTGRES_DB: tickets_db
+      POSTGRES_USER: tickets_user
+      POSTGRES_PASSWORD: tickets_pass
+    ports:
+      - "5435:5432"
+    volumes:
+      - data-tickets:/var/lib/postgresql/data
+
+volumes:
+  data-tickets:
