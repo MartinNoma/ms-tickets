@@ -21,13 +21,17 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.security.SecureRandom;
 import java.util.List;
-import java.util.UUID;
 
 @Service
 public class TicketService {
 
     private static final BigDecimal COMISION = new BigDecimal("0.10");
+    // Sin 0/O ni 1/I para que no se confundan al escribirlo a mano
+    private static final String ALFABETO_CODIGO = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+    private static final int LARGO_CODIGO = 8;
+    private static final SecureRandom ALEATORIO = new SecureRandom();
     private static final BigDecimal CIEN = new BigDecimal("100");
 
     private final TicketRepository ticketRepository;
@@ -66,8 +70,8 @@ public class TicketService {
                 .multiply(promocion.porcentajeDescuento())
                 .divide(CIEN, 2, RoundingMode.HALF_UP);
 
-        // 5. Código QR opaco y único
-        String codigoQr = UUID.randomUUID().toString();
+        // 5. Código corto: se puede escribir a mano si el comercio no tiene cámara
+        String codigoQr = generarCodigoQr();
 
         // 6. Guardar como DISPONIBLE
         Ticket ticket = new Ticket(
@@ -121,6 +125,14 @@ public class TicketService {
             throw new TicketNoEncontradoException(id);
         }
         return construirDto(ticket);
+    }
+
+    private String generarCodigoQr() {
+        StringBuilder codigo = new StringBuilder(LARGO_CODIGO);
+        for (int i = 0; i < LARGO_CODIGO; i++) {
+            codigo.append(ALFABETO_CODIGO.charAt(ALEATORIO.nextInt(ALFABETO_CODIGO.length())));
+        }
+        return codigo.toString();
     }
 
     private Long idUsuarioAutenticado() {
